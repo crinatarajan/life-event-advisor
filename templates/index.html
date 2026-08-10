@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Life-Event Triggered Product Advisor — POC</title>
+<style>
+  body { font-family: -apple-system, Segoe UI, Roboto, Arial, sans-serif; background: #f4f6fa; margin: 0; padding: 32px; color: #1f2937; }
+  h1 { font-size: 22px; margin-bottom: 4px; }
+  p.sub { color: #6b7280; margin-top: 0; margin-bottom: 24px; }
+  table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid #eef0f3; font-size: 14px; }
+  th { background: #1f4e79; color: white; font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+  .badge { padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+  .badge-yes { background: #dcfce7; color: #166534; }
+  .badge-no { background: #f1f5f9; color: #64748b; }
+  .conf-bar { width: 100px; background: #e5e7eb; border-radius: 6px; height: 8px; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 6px; }
+  .conf-fill { height: 100%; background: #2e74b5; }
+  .rec { color: #1f4e79; font-weight: 600; }
+  .muted { color: #9ca3af; }
+  .note { margin-top: 24px; font-size: 13px; color: #6b7280; background: #fff; padding: 14px 18px; border-radius: 8px; border-left: 4px solid #2e74b5; }
+</style>
+</head>
+<body>
+  <h1>🎯 Life-Event Triggered Product Advisor</h1>
+  <p class="sub">POC — detects recurring education-fee debit patterns and recommends a relevant product. Synthetic data only.</p>
+
+  <table id="tbl">
+    <thead>
+      <tr>
+        <th>Customer</th>
+        <th>Signal Detected</th>
+        <th>Confidence</th>
+        <th>Months Observed</th>
+        <th>Recommended Product</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+
+  <div class="note">
+    <strong>How it works:</strong> the engine scans transaction narrations for education-related recurring debits,
+    scores confidence based on how many distinct months the pattern appears in and how consistent the amount is,
+    and flags a signal when confidence crosses 0.5 — mirroring the detection logic described in the POC plan
+    for "Life-Event Triggered Product Advisor."
+  </div>
+
+  <script>
+    fetch('/api/signals')
+      .then(r => r.json())
+      .then(data => {
+        const tbody = document.getElementById('tbody');
+        data.forEach(row => {
+          const tr = document.createElement('tr');
+          const pct = Math.round(row.confidence * 100);
+          tr.innerHTML = `
+            <td>${row.customer_id}</td>
+            <td>${row.signal_detected
+              ? '<span class="badge badge-yes">Detected</span>'
+              : '<span class="badge badge-no">No signal</span>'}</td>
+            <td>
+              <span class="conf-bar"><span class="conf-fill" style="width:${pct}%"></span></span>
+              ${pct}%
+            </td>
+            <td>${row.months_observed}</td>
+            <td>${row.recommended_product
+              ? '<span class="rec">' + row.recommended_product + '</span>'
+              : '<span class="muted">—</span>'}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      });
+  </script>
+</body>
+</html>
