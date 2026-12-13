@@ -1,0 +1,137 @@
+========================================================================
+NEW BREAKDOWN TABLES FOR DASHBOARD_SUMMARY
+All formulas use whole-column COUNTIFS so new rows auto-update.
+========================================================================
+
+
+========================================================================
+TABLE A: INCIDENT BREAKDOWN BY SERVICE (Incidents Col C & Col E)
+Suggested Placement: Start at Row 50 on Dashboard_Summary (Headers in Row 50, Data in Row 51+)
+========================================================================
+
+--- 1. HEADERS (ROW 50) ---
+B50: Service
+C50: In Queue
+D50: Assigned
+E50: In Progress
+F50: Pending
+G50: Resolved/Closed
+H50: Canceled
+I50: Total
+
+--- 2. AUTO-PULL UNIQUE SERVICES (Cell B51) ---
+*Paste in B51 (make sure rows below B51 are empty so it spills cleanly):
+=UNIQUE(FILTER(Incidents!C5:C1000,(Incidents!C5:C1000<>"")*(Incidents!A5:A1000<>"")))
+
+--- 3. ROW 51 FORMULAS (Paste into C51:I51, then drag down beside spilled Services) ---
+C51 (In Queue):
+=IF($B51="","",COUNTIFS(Incidents!$C:$C,$B51,Incidents!$E:$E,C$50))
+
+D51 (Assigned):
+=IF($B51="","",COUNTIFS(Incidents!$C:$C,$B51,Incidents!$E:$E,D$50))
+
+E51 (In Progress):
+=IF($B51="","",COUNTIFS(Incidents!$C:$C,$B51,Incidents!$E:$E,E$50))
+
+F51 (Pending):
+=IF($B51="","",COUNTIFS(Incidents!$C:$C,$B51,Incidents!$E:$E,F$50))
+
+G51 (Resolved/Closed):
+=IF($B51="","",COUNTIFS(Incidents!$C:$C,$B51,Incidents!$E:$E,"Resolved")+COUNTIFS(Incidents!$C:$C,$B51,Incidents!$E:$E,"Closed"))
+
+H51 (Canceled):
+=IF($B51="","",COUNTIFS(Incidents!$C:$C,$B51,Incidents!$E:$E,"Canceled")+COUNTIFS(Incidents!$C:$C,$B51,Incidents!$E:$E,"Cancelled"))
+
+I51 (Total):
+=IF($B51="","",SUM(C51:H51))
+
+
+========================================================================
+TABLE B: INCIDENT BREAKDOWN BY ASSIGNED TEAM (Incidents Col H & Col E)
+Suggested Placement: Start at Row 65 on Dashboard_Summary (Headers in Row 65, Data in Row 66+)
+========================================================================
+
+--- 1. HEADERS (ROW 65) ---
+B65: Assigned_Team
+C65: In Queue
+D65: Assigned
+E65: In Progress
+F65: Pending
+G65: Resolved/Closed
+H65: Canceled
+I65: Total
+
+--- 2. AUTO-PULL UNIQUE ASSIGNED TEAMS (Cell B66) ---
+*Paste in B66 (make sure rows below B66 are empty so it spills cleanly):
+=UNIQUE(FILTER(Incidents!H5:H1000,(Incidents!H5:H1000<>"")*(Incidents!A5:A1000<>"")))
+
+--- 3. ROW 66 FORMULAS (Paste into C66:I66, then drag down beside spilled Teams) ---
+C66 (In Queue):
+=IF($B66="","",COUNTIFS(Incidents!$H:$H,$B66,Incidents!$E:$E,C$65))
+
+D66 (Assigned):
+=IF($B66="","",COUNTIFS(Incidents!$H:$H,$B66,Incidents!$E:$E,D$65))
+
+E66 (In Progress):
+=IF($B66="","",COUNTIFS(Incidents!$H:$H,$B66,Incidents!$E:$E,E$65))
+
+F66 (Pending):
+=IF($B66="","",COUNTIFS(Incidents!$H:$H,$B66,Incidents!$E:$E,F$65))
+
+G66 (Resolved/Closed):
+=IF($B66="","",COUNTIFS(Incidents!$H:$H,$B66,Incidents!$E:$E,"Resolved")+COUNTIFS(Incidents!$H:$H,$B66,Incidents!$E:$E,"Closed"))
+
+H66 (Canceled):
+=IF($B66="","",COUNTIFS(Incidents!$H:$H,$B66,Incidents!$E:$E,"Canceled")+COUNTIFS(Incidents!$H:$H,$B66,Incidents!$E:$E,"Cancelled"))
+
+I66 (Total):
+=IF($B66="","",SUM(C66:H66))
+
+
+========================================================================
+TABLE C: ADO BUG BREAKDOWN BY ASSIGNEE (Bugs_Defects Col G & Col F)
+Note: Looking at Bugs_Defects, Col G is Assignee (and many rows are blank/unassigned).
+Suggested Placement: Start at Row 80 on Dashboard_Summary (Headers in Row 80, Data in Row 81+)
+========================================================================
+
+--- 1. HEADERS (ROW 80) ---
+B80: Assignee
+C80: Active
+D80: New
+E80: Assigned/Fix In-Progress
+F80: Fixed
+G80: Ready for Retest
+H80: Closed/Resolved
+I80: Rejected
+J80: Total
+
+--- 2. AUTO-PULL UNIQUE ASSIGNEES + UNASSIGNED (Cell B81) ---
+*Paste in B81 (automatically lists all named Assignees plus "Unassigned" for blank Col G cells):
+=UNIQUE(IF(FILTER(Bugs_Defects!G5:G1000,(Bugs_Defects!A5:A1000<>"")*(Bugs_Defects!A5:A1000<>"ADO_Bug_ID"))="","Unassigned",FILTER(Bugs_Defects!G5:G1000,(Bugs_Defects!A5:A1000<>"")*(Bugs_Defects!A5:A1000<>"ADO_Bug_ID"))))
+
+--- 3. ROW 81 FORMULAS (Paste into C81:J81, then drag down beside spilled Assignees) ---
+*These formulas automatically count blank Col G cells whenever B81 says "Unassigned".
+
+C81 (Active):
+=IF($B81="","",IF($B81="Unassigned",COUNTIFS(Bugs_Defects!$A:$A,"<>",Bugs_Defects!$A:$A,"<>ADO_Bug_ID",Bugs_Defects!$G:$G,"",Bugs_Defects!$F:$F,"Active"),COUNTIFS(Bugs_Defects!$G:$G,$B81,Bugs_Defects!$F:$F,"Active")))
+
+D81 (New):
+=IF($B81="","",IF($B81="Unassigned",COUNTIFS(Bugs_Defects!$A:$A,"<>",Bugs_Defects!$A:$A,"<>ADO_Bug_ID",Bugs_Defects!$G:$G,"",Bugs_Defects!$F:$F,"New"),COUNTIFS(Bugs_Defects!$G:$G,$B81,Bugs_Defects!$F:$F,"New")))
+
+E81 (Assigned/Fix In-Progress):
+=IF($B81="","",IF($B81="Unassigned",COUNTIFS(Bugs_Defects!$A:$A,"<>",Bugs_Defects!$A:$A,"<>ADO_Bug_ID",Bugs_Defects!$G:$G,"",Bugs_Defects!$F:$F,"Assigned/Fix In-Progress"),COUNTIFS(Bugs_Defects!$G:$G,$B81,Bugs_Defects!$F:$F,"Assigned/Fix In-Progress")))
+
+F81 (Fixed):
+=IF($B81="","",IF($B81="Unassigned",COUNTIFS(Bugs_Defects!$A:$A,"<>",Bugs_Defects!$A:$A,"<>ADO_Bug_ID",Bugs_Defects!$G:$G,"",Bugs_Defects!$F:$F,"Fixed"),COUNTIFS(Bugs_Defects!$G:$G,$B81,Bugs_Defects!$F:$F,"Fixed")))
+
+G81 (Ready for Retest):
+=IF($B81="","",IF($B81="Unassigned",COUNTIFS(Bugs_Defects!$A:$A,"<>",Bugs_Defects!$A:$A,"<>ADO_Bug_ID",Bugs_Defects!$G:$G,"",Bugs_Defects!$F:$F,"Ready for Retest"),COUNTIFS(Bugs_Defects!$G:$G,$B81,Bugs_Defects!$F:$F,"Ready for Retest")))
+
+H81 (Closed/Resolved):
+=IF($B81="","",IF($B81="Unassigned",COUNTIFS(Bugs_Defects!$A:$A,"<>",Bugs_Defects!$A:$A,"<>ADO_Bug_ID",Bugs_Defects!$G:$G,"",Bugs_Defects!$F:$F,"Closed")+COUNTIFS(Bugs_Defects!$A:$A,"<>",Bugs_Defects!$A:$A,"<>ADO_Bug_ID",Bugs_Defects!$G:$G,"",Bugs_Defects!$F:$F,"Resolved"),COUNTIFS(Bugs_Defects!$G:$G,$B81,Bugs_Defects!$F:$F,"Closed")+COUNTIFS(Bugs_Defects!$G:$G,$B81,Bugs_Defects!$F:$F,"Resolved")))
+
+I81 (Rejected):
+=IF($B81="","",IF($B81="Unassigned",COUNTIFS(Bugs_Defects!$A:$A,"<>",Bugs_Defects!$A:$A,"<>ADO_Bug_ID",Bugs_Defects!$G:$G,"",Bugs_Defects!$F:$F,"Rejected"),COUNTIFS(Bugs_Defects!$G:$G,$B81,Bugs_Defects!$F:$F,"Rejected")))
+
+J81 (Total):
+=IF($B81="","",SUM(C81:I81))
