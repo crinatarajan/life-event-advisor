@@ -1,0 +1,153 @@
+========================================================================
+POST-HYPERCARE CONSOLIDATED TRACKER — MASTER FORMULA REFERENCE
+All formulas use whole-column or dynamic references for auto-expansion.
+========================================================================
+
+
+========================================================================
+1. DASHBOARD_SUMMARY — TOP KPI CARDS (ROW 6 / ROW 7)
+========================================================================
+
+--- INCIDENTS ---
+TOTAL INCIDENTS (Counts only real INC* rows, ignores empty "" buffer rows):
+=COUNTIF(Incidents!$A:$A,"INC*")
+
+ACTIVE / OPEN INCIDENTS:
+=COUNTIFS(Incidents!$A:$A,"INC*",Incidents!$E:$E,"<>Resolved",Incidents!$E:$E,"<>Closed",Incidents!$E:$E,"<>Canceled",Incidents!$E:$E,"<>Cancelled")
+
+
+--- ADO BUGS (E7, F7, G7) ---
+TOTAL ADO BUGS (Excludes blanks and header):
+=COUNTIFS(Bugs_Defects!$A:$A,"<>",Bugs_Defects!$A:$A,"<>ADO_Bug_ID")
+
+ACTIVE / OPEN ADO BUGS (Excludes blank Status buffer rows, Closed, Resolved, Rejected):
+=COUNTIFS(Bugs_Defects!$A:$A,"<>",Bugs_Defects!$A:$A,"<>ADO_Bug_ID",Bugs_Defects!$F:$F,"<>",Bugs_Defects!$F:$F,"<>Closed",Bugs_Defects!$F:$F,"<>Resolved",Bugs_Defects!$F:$F,"<>Rejected")
+
+CLOSED / RESOLVED ADO BUGS:
+=COUNTIFS(Bugs_Defects!$A:$A,"<>",Bugs_Defects!$A:$A,"<>ADO_Bug_ID",Bugs_Defects!$F:$F,"Closed")+COUNTIFS(Bugs_Defects!$A:$A,"<>",Bugs_Defects!$A:$A,"<>ADO_Bug_ID",Bugs_Defects!$F:$F,"Resolved")
+
+INCIDENTS LINKED TO ADO BUG (Excludes formula empty strings "", spaces, No, N/A, None):
+=SUMPRODUCT(--(LEFT(TRIM(Incidents!$A$2:$A$5000),3)="INC"),--(LEN(TRIM(Incidents!$I$2:$I$5000))>0),--(UPPER(TRIM(Incidents!$I$2:$I$5000))<>"NO"),--(UPPER(TRIM(Incidents!$I$2:$I$5000))<>"N/A"),--(UPPER(TRIM(Incidents!$I$2:$I$5000))<>"NONE"))
+
+
+--- PROBLEM (I7, J7) ---
+*Note: Assumes Problem ID is in Problems!A:A ("PRB*") and Status is in Problems!C:C. If Status is in Column D on Problems, replace Problems!$C:$C with Problems!$D:$D.
+
+ACTIVE PROBLEMS:
+=COUNTIFS(Problems!$A:$A,"PRB*",Problems!$C:$C,"<>",Problems!$C:$C,"<>Closed",Problems!$C:$C,"<>Resolved",Problems!$C:$C,"<>Canceled",Problems!$C:$C,"<>Cancelled")
+
+CLOSED PROBLEMS:
+=COUNTIFS(Problems!$A:$A,"PRB*",Problems!$C:$C,"Closed")+COUNTIFS(Problems!$A:$A,"PRB*",Problems!$C:$C,"Resolved")
+
+
+--- ACTIVE KB COVERAGE % (K7) ---
+=IFERROR(COUNTIFS(Incidents!$A:$A,"INC*",Incidents!$K:$K,"KB*")/COUNTIF(Incidents!$A:$A,"INC*"),0)
+
+
+========================================================================
+2. DASHBOARD_SUMMARY — TABLE 1: INCIDENT BREAKDOWN BY PRIORITY & STATUS
+(Headers in Row 10, Data Rows 11-15: Col B = Priority, Cols C-H = Status, Col I = Total)
+========================================================================
+
+C11 (In Queue — drag right across D11 Assigned, E11 In Progress, F11 Pending):
+=COUNTIFS(Incidents!$D:$D,$B11,Incidents!$E:$E,C$10)
+
+G11 (Resolved/Closed):
+=COUNTIFS(Incidents!$D:$D,$B11,Incidents!$E:$E,"Resolved")+COUNTIFS(Incidents!$D:$D,$B11,Incidents!$E:$E,"Closed")
+
+H11 (Canceled):
+=COUNTIFS(Incidents!$D:$D,$B11,Incidents!$E:$E,"Canceled")+COUNTIFS(Incidents!$D:$D,$B11,Incidents!$E:$E,"Cancelled")
+
+I11 (Total):
+=SUM(C11:H11)
+
+
+========================================================================
+3. DASHBOARD_SUMMARY — INCIDENT BREAKDOWN BY SERVICE (Incidents Col C)
+(Adjust row numbers if placed on a different starting row than Row 50/51)
+========================================================================
+
+Auto-Pull Unique Services (Cell B51):
+=UNIQUE(FILTER(Incidents!C5:C1000,(Incidents!C5:C1000<>"")*(Incidents!A5:A1000<>"")))
+
+C51 (In Queue — drag right across D51 Assigned, E51 In Progress, F51 Pending):
+=IF($B51="","",COUNTIFS(Incidents!$C:$C,$B51,Incidents!$E:$E,C$50))
+
+G51 (Resolved/Closed):
+=IF($B51="","",COUNTIFS(Incidents!$C:$C,$B51,Incidents!$E:$E,"Resolved")+COUNTIFS(Incidents!$C:$C,$B51,Incidents!$E:$E,"Closed"))
+
+H51 (Canceled):
+=IF($B51="","",COUNTIFS(Incidents!$C:$C,$B51,Incidents!$E:$E,"Canceled")+COUNTIFS(Incidents!$C:$C,$B51,Incidents!$E:$E,"Cancelled"))
+
+I51 (Total):
+=IF($B51="","",SUM(C51:H51))
+
+
+========================================================================
+4. DASHBOARD_SUMMARY — INCIDENT BREAKDOWN BY ASSIGNED TEAM (Incidents Col H)
+(Adjust row numbers if placed on a different starting row than Row 65/66)
+========================================================================
+
+Auto-Pull Unique Assigned Teams (Cell B66):
+=UNIQUE(FILTER(Incidents!H5:H1000,(Incidents!H5:H1000<>"")*(Incidents!A5:A1000<>"")))
+
+C66 (In Queue — drag right across D66 Assigned, E66 In Progress, F66 Pending):
+=IF($B66="","",COUNTIFS(Incidents!$H:$H,$B66,Incidents!$E:$E,C$65))
+
+G66 (Resolved/Closed):
+=IF($B66="","",COUNTIFS(Incidents!$H:$H,$B66,Incidents!$E:$E,"Resolved")+COUNTIFS(Incidents!$H:$H,$B66,Incidents!$E:$E,"Closed"))
+
+H66 (Canceled):
+=IF($B66="","",COUNTIFS(Incidents!$H:$H,$B66,Incidents!$E:$E,"Canceled")+COUNTIFS(Incidents!$H:$H,$B66,Incidents!$E:$E,"Cancelled"))
+
+I66 (Total):
+=IF($B66="","",SUM(C66:H66))
+
+
+========================================================================
+5. DASHBOARD_SUMMARY — ADO BUG BREAKDOWN BY ACCOUNTED TEAM (Bugs_Defects Col E & F)
+(Headers in Row 31, Data starting Row 32 — adjust row numbers to match your layout)
+========================================================================
+
+Auto-Pull Unique Accounted Teams (Cell B32):
+=UNIQUE(FILTER(Bugs_Defects!E6:E1000,(Bugs_Defects!E6:E1000<>"")*(Bugs_Defects!A6:A1000<>"")))
+
+C32 (Active — drag right for D32 New, F32 Fixed, G32 Ready for Retest, I32 Rejected):
+=IF($B32="","",COUNTIFS(Bugs_Defects!$E:$E,$B32,Bugs_Defects!$F:$F,C$31))
+
+E32 (Assigned / Fix In-Progress):
+=IF($B32="","",COUNTIFS(Bugs_Defects!$E:$E,$B32,Bugs_Defects!$F:$F,"Assigned")+COUNTIFS(Bugs_Defects!$E:$E,$B32,Bugs_Defects!$F:$F,"Fix In-Progress"))
+
+H32 (Closed / Resolved):
+=IF($B32="","",COUNTIFS(Bugs_Defects!$E:$E,$B32,Bugs_Defects!$F:$F,"Closed")+COUNTIFS(Bugs_Defects!$E:$E,$B32,Bugs_Defects!$F:$F,"Resolved"))
+
+J32 (Total):
+=IF($B32="","",SUM(C32:I32))
+
+
+========================================================================
+6. INCIDENTS TAB — ROW-BY-ROW CLEANUP & DISPOSITION FORMULAS (ROW 5, DRAG DOWN)
+========================================================================
+
+Col A (A5 — Deduplicated Incident IDs from 'Incident Dump'):
+=IFERROR(INDEX('Incident Dump'!$A$2:$A$1000,MATCH(0,INDEX(('Incident Dump'!$A$2:$A$1000="")+(COUNTIF($A$4:A4,'Incident Dump'!$A$2:$A$1000)>0),0),0)),"")
+
+Col I (I5 — Clean ADO_BUG Lookup from tbl_Dump):
+=IF($A5="","",IFERROR(IF(TRIM(INDEX(tbl_Dump[ADO Number],MATCH($A5,tbl_Dump[Number],0)))="","NO",TRIM(INDEX(tbl_Dump[ADO Number],MATCH($A5,tbl_Dump[Number],0)))),"NO"))
+
+Col N (N5 — Sustain Handoff Disposition):
+=IF($A5="","",IF(OR(E5="Resolved",E5="Closed",E5="Canceled",E5="Cancelled"),"Closed / Resolved in Hypercare",IF(AND(I5<>"",UPPER(TRIM(I5))<>"NO"),"Transition to Engineering (ADO Bug)",IF(J5<>"","Transition to Problem Mgmt",IF(K5<>"","Handover to L1/L2 (KB Ready)","Action Required")))))
+
+
+========================================================================
+7. BUGS_DEFECTS TAB — ROW-BY-ROW SYNC, TAG MAPPING & IMPACTED INCIDENTS (ROW 6, DRAG DOWN)
+========================================================================
+
+Col A (A6 — Deduplicated ADO_Bug_ID from bug_dump):
+=IFERROR(INDEX(bug_dump[ID],MATCH(0,INDEX((bug_dump[ID]="")+(COUNTIF($A$5:A5,bug_dump[ID])>0),0),0)),"")
+
+Col E (E6 — Accounted Team Mapped from Bug Dump Tags):
+=IF($A6="","",LET(tags,IFERROR(INDEX(bug_dump[Tags],MATCH($A6,bug_dump[ID],0)),""),IF(OR(ISNUMBER(SEARCH("SF",tags)),ISNUMBER(SEARCH("Salesforce",tags))),"Salesforce",IF(ISNUMBER(SEARCH("MuleSoft",tags)),"MuleSoft",IF(ISNUMBER(SEARCH("AWS",tags)),"AWS",IF(ISNUMBER(SEARCH("OCH",tags)),"OCH",IF(ISNUMBER(SEARCH("OBIEE",tags)),"OBIEE",IF(ISNUMBER(SEARCH("SAP",tags)),"SAP",IF(OR(ISNUMBER(SEARCH("IICS",tags)),ISNUMBER(SEARCH("Informatica",tags))),"IICS",IF(ISNUMBER(SEARCH("Data Migration",tags)),"Data Migration","Other / Unmapped"))))))))))
+
+Col H (H6 — Impacted_Incidents Whole-Column Count):
+=IF($A6="","",COUNTIF(Incidents!$I:$I,$A6))
