@@ -1,0 +1,110 @@
+================================================================================
+DASHBOARD_SUMMARY — AUTO-UPDATING TABLES (PASTE STARTING AT ROW 42)
+================================================================================
+
+--------------------------------------------------------------------------------
+TABLE 3: ADO BUGS BY ACCOUNTED TEAM (Rows 42 to 54)
+--------------------------------------------------------------------------------
+1. Section Header (Cell B42):
+3. ADO BUGS BY ACCOUNTED TEAM
+
+2. Column Headers (Row 43 — Cells B43:J43):
+B43: Accounted Team
+C43: Active
+D43: New
+E43: Assigned / Fix In-Progress
+F43: Fixed
+G43: Ready for Retest
+H43: Closed / Resolved
+I43: Rejected
+J43: Total
+
+3. Auto-Spill Unique Accounted Teams (Paste into Cell B44 ONLY — do not drag):
+=UNIQUE(FILTER(Bugs_Defects!E6:E1000,(Bugs_Defects!E6:E1000<>"")*(Bugs_Defects!A6:A1000<>"")))
+
+4. Row 44 Formulas (Paste into C44:J44, then drag down to Row 52):
+C44 (Active):
+=IF($B44="","",COUNTIFS(Bugs_Defects!$E:$E,$B44,Bugs_Defects!$F:$F,C$43))
+
+D44 (New):
+=IF($B44="","",COUNTIFS(Bugs_Defects!$E:$E,$B44,Bugs_Defects!$F:$F,D$43))
+
+E44 (Assigned / Fix In-Progress):
+=IF($B44="","",COUNTIFS(Bugs_Defects!$E:$E,$B44,Bugs_Defects!$F:$F,"Assigned")+COUNTIFS(Bugs_Defects!$E:$E,$B44,Bugs_Defects!$F:$F,"Fix In-Progress"))
+
+F44 (Fixed):
+=IF($B44="","",COUNTIFS(Bugs_Defects!$E:$E,$B44,Bugs_Defects!$F:$F,F$43))
+
+G44 (Ready for Retest):
+=IF($B44="","",COUNTIFS(Bugs_Defects!$E:$E,$B44,Bugs_Defects!$F:$F,G$43))
+
+H44 (Closed / Resolved):
+=IF($B44="","",COUNTIFS(Bugs_Defects!$E:$E,$B44,Bugs_Defects!$F:$F,"Closed")+COUNTIFS(Bugs_Defects!$E:$E,$B44,Bugs_Defects!$F:$F,"Resolved"))
+
+I44 (Rejected):
+=IF($B44="","",COUNTIFS(Bugs_Defects!$E:$E,$B44,Bugs_Defects!$F:$F,I$43))
+
+J44 (Total):
+=IF($B44="","",SUM(C44:I44))
+
+5. Unassigned / Blank Team Row (Row 53 — keeps total 100% matched to E7):
+B53: Unassigned / Other
+C53: =COUNTIFS(Bugs_Defects!$A:$A,"<>",Bugs_Defects!$A:$A,"<>ADO_Bug_ID",Bugs_Defects!$E:$E,"",Bugs_Defects!$F:$F,C$43)
+D53: =COUNTIFS(Bugs_Defects!$A:$A,"<>",Bugs_Defects!$A:$A,"<>ADO_Bug_ID",Bugs_Defects!$E:$E,"",Bugs_Defects!$F:$F,D$43)
+E53: =COUNTIFS(Bugs_Defects!$A:$A,"<>",Bugs_Defects!$A:$A,"<>ADO_Bug_ID",Bugs_Defects!$E:$E,"",Bugs_Defects!$F:$F,"Assigned")+COUNTIFS(Bugs_Defects!$A:$A,"<>",Bugs_Defects!$A:$A,"<>ADO_Bug_ID",Bugs_Defects!$E:$E,"",Bugs_Defects!$F:$F,"Fix In-Progress")
+F53: =COUNTIFS(Bugs_Defects!$A:$A,"<>",Bugs_Defects!$A:$A,"<>ADO_Bug_ID",Bugs_Defects!$E:$E,"",Bugs_Defects!$F:$F,F$43)
+G53: =COUNTIFS(Bugs_Defects!$A:$A,"<>",Bugs_Defects!$A:$A,"<>ADO_Bug_ID",Bugs_Defects!$E:$E,"",Bugs_Defects!$F:$F,G$43)
+H53: =COUNTIFS(Bugs_Defects!$A:$A,"<>",Bugs_Defects!$A:$A,"<>ADO_Bug_ID",Bugs_Defects!$E:$E,"",Bugs_Defects!$F:$F,"Closed")+COUNTIFS(Bugs_Defects!$A:$A,"<>",Bugs_Defects!$A:$A,"<>ADO_Bug_ID",Bugs_Defects!$E:$E,"",Bugs_Defects!$F:$F,"Resolved")
+I53: =COUNTIFS(Bugs_Defects!$A:$A,"<>",Bugs_Defects!$A:$A,"<>ADO_Bug_ID",Bugs_Defects!$E:$E,"",Bugs_Defects!$F:$F,I$43)
+J53: =SUM(C53:I53)
+
+6. Total Row (Row 54):
+B54: Total
+C54 (paste in C54 and drag right through J54):
+=SUM(C44:C53)
+
+
+--------------------------------------------------------------------------------
+TABLE 4: INCIDENT BREAKDOWN BY CATEGORY (Rows 56 to 68)
+--------------------------------------------------------------------------------
+1. Section Header (Cell B56):
+4. INCIDENT BREAKDOWN BY CATEGORY
+
+2. Column Headers (Row 57 — Cells B57:I57):
+B57: Category
+C57: In Queue
+D57: Assigned
+E57: In Progress
+F57: Pending
+G57: Resolved/Closed
+H57: Canceled
+I57: Total
+
+3. Auto-Spill Unique Categories (Paste into Cell B58 ONLY — do not drag):
+=UNIQUE(FILTER(Incidents!O5:O1000,(Incidents!O5:O1000<>"")*(Incidents!A5:A1000<>"")))
+
+4. Row 58 Formulas (Paste into C58:I58, then drag down to Row 66):
+C58 (In Queue — paste in C58 and drag right through F58 for Assigned, In Progress, Pending):
+=IF($B58="","",COUNTIFS(Incidents!$O:$O,$B58,Incidents!$E:$E,C$57))
+
+G58 (Resolved/Closed):
+=IF($B58="","",COUNTIFS(Incidents!$O:$O,$B58,Incidents!$E:$E,"Resolved")+COUNTIFS(Incidents!$O:$O,$B58,Incidents!$E:$E,"Closed"))
+
+H58 (Canceled):
+=IF($B58="","",COUNTIFS(Incidents!$O:$O,$B58,Incidents!$E:$E,"Canceled")+COUNTIFS(Incidents!$O:$O,$B58,Incidents!$E:$E,"Cancelled"))
+
+I58 (Total):
+=IF($B58="","",SUM(C58:H58))
+
+5. Uncategorized / Blank Row (Row 67 — keeps total 100% matched to 288):
+B67: Uncategorized
+C67 (paste in C67 and drag right through F67):
+=COUNTIFS(Incidents!$A:$A,"INC*",Incidents!$O:$O,"",Incidents!$E:$E,C$57)
+G67: =COUNTIFS(Incidents!$A:$A,"INC*",Incidents!$O:$O,"",Incidents!$E:$E,"Resolved")+COUNTIFS(Incidents!$A:$A,"INC*",Incidents!$O:$O,"",Incidents!$E:$E,"Closed")
+H67: =COUNTIFS(Incidents!$A:$A,"INC*",Incidents!$O:$O,"",Incidents!$E:$E,"Canceled")+COUNTIFS(Incidents!$A:$A,"INC*",Incidents!$O:$O,"",Incidents!$E:$E,"Cancelled")
+I67: =SUM(C67:H67)
+
+6. Total Row (Row 68):
+B68: Total
+C68 (paste in C68 and drag right through I68):
+=SUM(C58:C67)
