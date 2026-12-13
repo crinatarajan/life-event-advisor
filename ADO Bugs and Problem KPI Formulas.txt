@@ -1,0 +1,32 @@
+========================================================================
+DASHBOARD_SUMMARY — TOP KPI CARDS (ROW 6)
+========================================================================
+
+--- ADO BUGS (E6, F6, G6) ---
+
+E6 (TOTAL ADO BUGS):
+=COUNTIFS(Bugs_Defects!$A:$A,"<>",Bugs_Defects!$A:$A,"<>ADO_Bug_ID")
+
+F6 (ACTIVE / OPEN ADO BUGS):
+=COUNTIFS(Bugs_Defects!$A:$A,"<>",Bugs_Defects!$A:$A,"<>ADO_Bug_ID",Bugs_Defects!$F:$F,"<>Closed",Bugs_Defects!$F:$F,"<>Resolved",Bugs_Defects!$F:$F,"<>Rejected")
+
+G6 (INCIDENTS LINKED ADO):
+=COUNTIFS(Incidents!$A:$A,"INC*",Incidents!$I:$I,"<>",Incidents!$I:$I,"<>""",Incidents!$I:$I,"<> ",Incidents!$I:$I,"<>No",Incidents!$I:$I,"<>N/A",Incidents!$I:$I,"<>None")
+
+
+--- PROBLEM (I6, J6) ---
+*Note: Assumes Problem ID is in Problems!A:A (starting with "PRB") and Status is in Problems!C:C. If Status is in Column D on your Problems tab, change Problems!$C:$C to Problems!$D:$D.
+
+I6 (ACTIVE PROBLEMS):
+=COUNTIFS(Problems!$A:$A,"PRB*",Problems!$C:$C,"<>Closed",Problems!$C:$C,"<>Resolved",Problems!$C:$C,"<>Canceled",Problems!$C:$C,"<>Cancelled")
+
+J6 (CLOSED PROBLEMS):
+=COUNTIFS(Problems!$A:$A,"PRB*",Problems!$C:$C,"Closed")+COUNTIFS(Problems!$A:$A,"PRB*",Problems!$C:$C,"Resolved")
+
+
+========================================================================
+INCIDENTS TAB — ADO_BUG COLUMN CLEANUP (CELL I5, DRAG DOWN)
+========================================================================
+
+I5 (ADO_BUG):
+=IF($A5="","",IFERROR(IF(TRIM(INDEX(tbl_Dump[ADO Number],MATCH($A5,tbl_Dump[Number],0)))="","NO",TRIM(INDEX(tbl_Dump[ADO Number],MATCH($A5,tbl_Dump[Number],0)))),"NO"))
