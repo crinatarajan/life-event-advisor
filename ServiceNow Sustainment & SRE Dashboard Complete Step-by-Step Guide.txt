@@ -1,0 +1,384 @@
+================================================================================
+COMPLETE STEP-BY-STEP GUIDE: BUILDING AN APPLICATION SUSTAINMENT & SRE 
+OPERATIONS DASHBOARD IN SERVICENOW
+================================================================================
+Target Audience: ServiceNow Beginners, L2 Sustainment Leads, Service Delivery 
+                 Managers, and Platform Analytics Builders
+Workspace:       ServiceNow Platform Analytics Workspace & Performance Analytics
+
+--------------------------------------------------------------------------------
+TABLE OF CONTENTS
+--------------------------------------------------------------------------------
+1. ServiceNow Analytics Concepts (Beginner Primer)
+2. Dashboard Architecture & Metric Dictionary (All 4 Tabs)
+3. Phase 1: Admin & Data Collection Prerequisites
+4. Phase 2: Building No-Code Widgets Directly from Tables & Existing Indicators
+5. Phase 3: Configuring Global Interactive Filters
+6. Phase 4: Creating Custom Performance Analytics (PA) Indicators & Formulas
+7. Phase 5: Configuring SRE Service Level Objectives (SLOs) & Error Budgets
+8. Phase 6: Validation, Sharing & Weekly Governance Rollout
+
+================================================================================
+1. SERVICENOW ANALYTICS CONCEPTS (BEGINNER PRIMER)
+================================================================================
+Before building widgets, understand the four core building blocks inside 
+ServiceNow's Platform Analytics Workspace:
+
+1. Tables & Database Views (Real-Time Live Data)
+   - Query live records directly. Best for operational queues, aging lists, and 
+     current-month breakdowns.
+   - Key tables used in this guide:
+     * incident       : All incident tickets.
+     * incident_sla   : Out-of-the-box Database View joining 'incident' and 
+                        'task_sla' (tracks response and resolution timers).
+     * problem        : Root-cause investigations and Known Errors.
+     * change_request : Production deployments and emergency changes.
+     * sc_req_item    : Catalog Service Requests (RITMs).
+     * sn_srm_slo     : Service Reliability Management SLOs and Error Budgets.
+     * cmdb_ci_outage : Service outage and degradation logs.
+
+2. Performance Analytics (PA) Indicators (Historical Trend Snapshots)
+   - Pre-aggregated daily snapshots stored in dedicated PA score tables. Best 
+     for historical trend lines, gauges, and percentage formulas (e.g., Reopen 
+     Rate % or First-Time Right %) where dividing two numbers is required.
+   - Most instances already have pre-built indicators active (such as 
+     "Incident MTTR", "Incident SLA Attainment %", "Incident Response SLA %", 
+     and "Incident backlog growth").
+
+3. Data Visualizations (Widgets)
+   - The charts, Single Score KPI cards, Dials/Gauges, and Lists placed onto 
+     the dashboard canvas.
+
+4. Dashboard Filters (Interactive Dropdowns)
+   - Global filters pinned to the top of the dashboard (such as Assignment 
+     Group, Application Service, and Priority) that dynamically filter every 
+     widget across all tabs with a single click.
+
+================================================================================
+2. DASHBOARD ARCHITECTURE & METRIC DICTIONARY (ALL 4 TABS)
+================================================================================
+Organize your dashboard into four role-based tabs so daily L2 operational 
+triage does not clutter monthly executive reporting.
+
+--- TAB 1: EXECUTIVE HEALTH (Monthly & Quarterly Stability) ---
+* Net Active MTTR: Average business-hours resolution time (excludes "On Hold - 
+  Awaiting Caller/Vendor").
+* Gross MTTR: Total clock time from ticket creation to resolution 
+  (resolved_at - opened_at).
+* Resolution SLA Attainment %: Percentage of resolved incidents that met their 
+  Resolution SLA target (Target: >= 98%).
+* Response SLA Attainment %: Percentage of incidents acknowledged within the 
+  Response SLA target.
+* SLO & Error Budget Health: Measured service reliability vs. objective 
+  target, burn rate, and remaining error budget %.
+* Inflow vs. Outflow Trend: Count of opened incidents vs. resolved incidents 
+  per week/month (a ratio > 1.0 signals backlog growth).
+* Change Failure Rate (CFR) & Emergency Change Ratio: Share of changes causing 
+  P1/P2 incidents or executed as Emergency changes.
+
+--- TAB 2: L2 QUEUE & BACKLOG OPS (Daily Triage) ---
+* Imminent SLA Breach Watchlist: Live list of active incidents where >= 75% of 
+  business SLA time has elapsed.
+* Active Backlog Aging: Open tickets grouped by age (0-7 days, 8-15 days, 
+  16-30 days, > 30 days).
+* Mean Time to Acknowledge (MTTA): Average time taken to pick up a ticket from 
+  New to In Progress.
+* Incident Reopen Rate %: Percentage of resolved tickets reopened by users 
+  (Reopen count > 0), measuring fix quality.
+* Reassignment Hops vs. MTTR: Average resolution duration grouped by 
+  Reassignment count (0, 1, 2, 3+) to identify triage bottlenecks.
+* First-Time Right (FTR) %: Percentage of incidents resolved with 0 
+  reassignments and 0 reopens.
+
+--- TAB 3: PROBLEM & ENGINEERING ESCALATIONS (Weekly Root-Cause Triage) ---
+* Recurring Incident Ratio %: Share of L2 incident volume linked to active 
+  Problem records (Problem is not empty).
+* Open Problems & Known Error Coverage: Active Problem tickets, count of 
+  linked child incidents, Known Error KB status, and linked L3 engineering 
+  defects (Azure DevOps / Jira).
+* Top Noisy Configuration Items (CIs): Top 10 CIs generating the highest 
+  repeat incident volume.
+
+--- TAB 4: SHIFT-LEFT & TOIL REDUCTION (Monthly Continuous Improvement) ---
+* Toil & Manual Workaround Breakdown: Resolved incidents grouped by Close code 
+  (highlighting repetitive manual tasks like Workaround, Data Fix, or Manual 
+  Restart).
+* L1-to-L2 Escalation Rate %: Tickets bounced from L1 Service Desk to L2 pods 
+  (Reassignment count >= 1), highlighting missing L1 runbooks.
+* Knowledge (KB) Attachment Rate %: Share of resolved tickets with a linked 
+  Knowledge Article (KCS compliance).
+* Auto-Healed / Self-Resolved Tickets: Incidents automatically resolved by 
+  monitoring/automation service accounts (e.g., Dynatrace, Splunk, Event Mgmt).
+* Service Request vs. Incident Ratio: Routine catalog requests (sc_req_item) 
+  compared against break-fix incidents.
+
+================================================================================
+3. PHASE 1: ADMIN & DATA COLLECTION PREREQUISITES
+================================================================================
+(Note: If you do not have the 'admin' or 'pa_admin' role, ask your ServiceNow 
+Platform Admin to verify these items while you build the Table-based widgets in 
+Phase 2.)
+
+1. Activate ITSM Content Pack (If Pre-Built Indicators Are Missing):
+   - Navigate to: System Definition > Plugins (or All Available Applications).
+   - Search for plugin ID: com.snc.pa.itsm_dashboards
+     (Name: "Performance Analytics - Content Pack - ITSM Dashboards").
+   - Click "Install / Activate".
+
+2. Verify Daily PA Data Collection Jobs:
+   - Navigate to: Performance Analytics > Data Collector > Jobs
+   - Ensure the following daily jobs have Active = true and a valid active 
+     admin user in the "Run as" field:
+     * [PA Incident] Daily Data Collection
+     * [PA Incident SLA] Daily Data Collection for Incident
+     * [PA Problem] Daily Data Collection
+     * [PA Change] Daily Data Collection
+   - IMPORTANT WARNING: Never run "[PA ...] Historic Data Collection" jobs 
+     repeatedly. Historic jobs run on demand and overwrite existing historical 
+     scores. Only run them once during initial instance setup.
+
+3. Create the Dashboard Shell:
+   - Navigate to: Platform Analytics Workspace > Dashboards
+   - Click "Create New Dashboard" and name it:
+     Application Sustainment & SRE Operations
+   - Click the "+" icon on the tab bar to create four tabs:
+     Tab 1: Executive Health
+     Tab 2: L2 Queue & Backlog Ops
+     Tab 3: Problem & Engineering
+     Tab 4: Shift-Left & Toil
+
+================================================================================
+4. PHASE 2: BUILDING NO-CODE WIDGETS DIRECTLY FROM TABLES & INDICATORS
+================================================================================
+These widgets require ZERO custom coding and can be built immediately inside 
+the Platform Analytics Workspace editor:
+(+ Add widget > Data visualization > + Add data source)
+
+--- A. TAB 1 WIDGETS (Executive Health) ---
+
+Widget 1: Net Active MTTR (KPI Card)
+- Add data source: Search "Incident MTTR" under Indicators and click "Add this 
+  source". (Alternative Table source: Incident [incident], State is one of 
+  Resolved, Closed, Resolved on Last 30 days, Metric = Average of Business 
+  duration).
+- Visualization type: Single Score
+- Settings: Rename header to "Net Active MTTR"; toggle on "Show trend / 
+  sparkline" and "Show comparison" (Previous period).
+
+Widget 2: Resolution SLA Attainment % (Gauge)
+- Add data source: Search "Incident SLA Attainment %" under Indicators and 
+  click "Add this source".
+- Visualization type: Gauge (or Dial)
+- Settings: Configure color thresholds: Green >= 98%, Amber 95%-97.9%, Red < 95%.
+
+Widget 3: Response SLA Attainment % (KPI Card)
+- Add data source: Search "Incident Response SLA %" under Indicators and click 
+  "Add this source".
+- Visualization type: Single Score with sparkline enabled.
+
+Widget 4: Incident Inflow vs. Outflow Trend (Bar Chart)
+- Add data source: Select "Incident [incident]" under Tables.
+- Series 1 (Inflow): Custom condition "Opened on Last 30 days" (or Last 3 
+  months), Group by Opened (Week/Month).
+- Series 2 (Outflow): Click "+ Add data source" inside the same widget, select 
+  "Incident [incident]", condition "Resolved on Last 30 days" (or Last 3 
+  months), Group by Resolved (Week/Month).
+- Visualization type: Vertical Bar (Grouped).
+
+Widget 5: Emergency & Failed Changes (Donut Chart)
+- Add data source: Select "Change Request [change_request]" under Tables.
+- Custom Conditions: State is Closed AND Closed on Last 30 days.
+- Visualization type: Donut | Metric: Count | Group by: Type (and/or Close 
+  code).
+
+--- B. TAB 2 WIDGETS (L2 Queue & Backlog Ops) ---
+
+Widget 6: Imminent SLA Breach Watchlist (Live Triage List)
+- Add data source: Search "incident_sla" and select "Incident SLA [incident_sla]" 
+  under Tables.
+- Custom Conditions:
+  * Stage is In progress
+  * AND Has breached is false
+  * AND Business elapsed percentage greater than or is 75
+- Visualization type: Simple List (or List).
+- Columns: Number, Priority, Short description, Assignment group, Business 
+  elapsed percentage, Time left. Sort ascending by Time left.
+
+Widget 7: Active Backlog Aging (Column Chart)
+- Add data source: Select "Incident [incident]" under Tables.
+- Custom Conditions: Active is true.
+- Visualization type: Vertical Bar | Metric: Count | Group by: Opened (grouped 
+  by Week or Age Bucket).
+
+Widget 8: Mean Time to Acknowledge - MTTA (KPI Card)
+- Add data source: Select "Incident SLA [incident_sla]" under Tables.
+- Custom Conditions: SLA definition contains Response AND Stage is Completed 
+  AND Stop time on Last 30 days.
+- Visualization type: Single Score | Metric: Average of Business elapsed time.
+
+Widget 9: Reassignment Hops vs. MTTR (Horizontal Bar)
+- Add data source: Select "Incident [incident]" under Tables.
+- Custom Conditions: State is one of Resolved, Closed AND Resolved on Last 30 
+  days.
+- Visualization type: Horizontal Bar | Metric: Average of Business duration | 
+  Group by: Reassignment count.
+
+--- C. TAB 3 WIDGETS (Problem & Engineering) ---
+
+Widget 10: Open Problems & Known Errors (List)
+- Add data source: Select "Problem [problem]" under Tables.
+- Custom Conditions: Active is true.
+- Visualization type: List | Columns: Number, Short description, Configuration 
+  item, Related Incidents, Known error, State.
+
+Widget 11: Top 10 Noisy Configuration Items (Horizontal Bar)
+- Add data source: Select "Incident [incident]" under Tables.
+- Custom Conditions: Opened on Last 30 days AND Configuration item is not empty.
+- Visualization type: Horizontal Bar | Metric: Count | Group by: Configuration 
+  item (Limit to Top 10).
+
+--- D. TAB 4 WIDGETS (Shift-Left & Toil) ---
+
+Widget 12: Resolution Toil by Close Code (Donut / Bar)
+- Add data source: Select "Incident [incident]" under Tables.
+- Custom Conditions: State is one of Resolved, Closed AND Resolved on Last 30 
+  days.
+- Visualization type: Donut or Horizontal Bar | Metric: Count | Group by: 
+  Close code.
+
+Widget 13: L1-to-L2 Escalations by Category (Bar Chart)
+- Add data source: Select "Incident [incident]" under Tables.
+- Custom Conditions: Resolved on Last 30 days AND Reassignment count greater 
+  than or is 1.
+- Visualization type: Vertical Bar | Metric: Count | Group by: Category (or 
+  Subcategory).
+
+Widget 14: Auto-Healed / Automated Resolutions (KPI Card)
+- Add data source: Select "Incident [incident]" under Tables.
+- Custom Conditions: State is one of Resolved, Closed AND Resolved on Last 30 
+  days AND Resolved by is <your automation/integration service account>.
+- Visualization type: Single Score.
+
+================================================================================
+5. PHASE 3: CONFIGURING GLOBAL INTERACTIVE FILTERS
+================================================================================
+Instead of hardcoding your team's group name into every widget, add global 
+dropdown filters at the top of the dashboard canvas:
+
+1. In the dashboard editor toolbar, click: + Add component > Filter
+2. Filter 1: Assignment Group
+   - Label: Assignment Group
+   - Data to filter (Click "+ Add" for each):
+     * Incident [incident]             -> Assignment group
+     * Incident SLA [incident_sla]     -> Assignment group (or Task.Assignment group)
+     * Problem [problem]               -> Assignment group
+     * Change Request [change_request] -> Assignment group
+     * PA Breakdown Source             -> Assignment Group (controls PA Indicator widgets)
+   - Default Value: Select your primary L2 Sustainment group(s) so the 
+     dashboard opens pre-filtered to your team.
+
+3. Filter 2: Application / Business Service
+   - Label: Application Service
+   - Data to filter: Map to Business service (cmdb_ci_service) across Incident 
+     [incident], Incident SLA [incident_sla], and Problem [problem].
+
+4. Filter 3: Priority
+   - Label: Priority
+   - Data to filter: Map to Priority across Incident [incident] and Problem 
+     [problem].
+
+================================================================================
+6. PHASE 4: CREATING CUSTOM PERFORMANCE ANALYTICS (PA) INDICATORS & FORMULAS
+================================================================================
+To display trend lines for percentage ratios (Reopen Rate %, First-Time Right 
+%, Recurring Incident Ratio %, and KB Attachment Rate %), create Formula 
+Indicators in the classic UI ("All" navigation menu):
+
+--- Step A: Create Base Automated Indicators ---
+Navigate to: Performance Analytics > Indicators > Automated Indicators > New
+
+1. Sustain - Reopened Incidents
+   - Indicator Source: Incidents.Resolved | Aggregate: Count
+   - Additional Conditions: Reopen count greater than 0
+
+2. Sustain - First-Time Right (FTR) Incidents
+   - Indicator Source: Incidents.Resolved | Aggregate: Count
+   - Additional Conditions: Reassignment count is 0 AND Reopen count is 0
+
+3. Sustain - Recurring Incidents (Linked to Problem)
+   - Indicator Source: Incidents.New | Aggregate: Count
+   - Additional Conditions: Problem is not empty
+
+4. Sustain - Incidents Resolved with KB
+   - Indicator Source: Incidents.Resolved | Aggregate: Count
+   - Additional Conditions: Knowledge is true (or use m2m_kb_task if KCS is active)
+
+*IMPORTANT*: On each new Automated Indicator, scroll to the "Breakdowns" 
+related list at the bottom and add "Assignment Group" and "Priority" so your 
+dashboard filters work on them.
+
+--- Step B: Create Formula Indicators ---
+Navigate to: Performance Analytics > Indicators > Formula Indicators > New
+Set Unit to "%" and enter these formulas:
+
+* Reopen Rate % (Direction: Minimize):
+  ( [[Sustain - Reopened Incidents]] / [[Number of resolved incidents]] ) * 100
+
+* First-Time Right (FTR) % (Direction: Maximize):
+  ( [[Sustain - First-Time Right (FTR) Incidents]] / [[Number of resolved incidents]] ) * 100
+
+* Recurring Incident Ratio % (Direction: Minimize):
+  ( [[Sustain - Recurring Incidents (Linked to Problem)]] / [[Number of new incidents]] ) * 100
+
+* KB Attachment Rate % (Direction: Maximize):
+  ( [[Sustain - Incidents Resolved with KB]] / [[Number of resolved incidents]] ) * 100
+
+--- Step C: Link to Daily Collection & Add to Dashboard ---
+1. Open: Performance Analytics > Data Collector > Jobs > [PA Incident] Daily 
+   Data Collection
+2. Add your 4 new Automated Indicators to the "Indicators" related list.
+3. Return to your dashboard editor, add Single Score or Time Series > Line 
+   widgets, and select your new Formula Indicators under Indicators.
+
+================================================================================
+7. PHASE 5: CONFIGURING SRE SERVICE LEVEL OBJECTIVES (SLOs) & ERROR BUDGETS
+================================================================================
+1. In the "All" navigation filter, type: sn_srm_slo.list and press Enter.
+
+2. If Service Reliability Management (SRM) is active:
+   - Click "New" to create an SLO for each critical Application Service 
+     (cmdb_ci_service) your group supports (e.g., Target: 99.9% over a 30-day 
+     rolling window, linked to P1/P2 Incidents or Monitoring Alerts).
+   - In Tab 1 of your dashboard, add a List widget from the "SLO [sn_srm_slo]" 
+     table showing: Service, Objective, Measured reliability, Burn rate, and 
+     Error budget remaining.
+
+3. If SRM is not licensed (ITSM Outage Workaround):
+   - Add a List widget from the "Outage [cmdb_ci_outage]" table filtered to 
+     your Application Services (Begin on Last 30 days) showing: Configuration 
+     item, Type (Outage vs. Degradation), Begin, End, and Duration.
+
+================================================================================
+8. PHASE 6: VALIDATION, SHARING & WEEKLY GOVERNANCE ROLLOUT
+================================================================================
+1. Test Global Filters: Click "Save" in the top-right corner of the Platform 
+   Analytics Workspace editor, toggle "Editing" off, and test changing the 
+   Assignment Group and Priority dropdowns to verify all widgets refresh.
+
+2. Cross-Check Live Numbers: Pick 2-3 tickets from your Imminent SLA Breach 
+   Watchlist and open them in incident.list to verify the SLA elapsed 
+   percentage and remaining time match.
+
+3. Share Permissions: Click "Share" (top-right corner) and grant "Can view" 
+   access to your L2 Sustainment engineers, Scrum Master/Delivery Lead, and L3 
+   Engineering Leads.
+
+4. Operational Governance Cadence:
+   - Daily Standup (5 mins): Review Tab 2 (Imminent SLA Breaches and Backlog 
+     Aging > 15 days).
+   - Weekly Sustainment Triage (30 mins): Review Tab 3 (Recurring Incidents, 
+     Open Problems, and Missing Known Errors).
+   - Monthly Service Review (45 mins): Review Tab 1 (Net MTTR, SLA/SLO 
+     Attainment, Error Budgets) and Tab 4 (Close-Code Toil and Automation 
+     Candidates).
+================================================================================
