@@ -1,0 +1,191 @@
+=====================================================================
+INTEGRATION EXEC SLIDE - COPILOT GUIDE
+Prompts + Step-by-Step Walkthrough
+Prepared: 18-Dec-2026
+=====================================================================
+
+GOAL
+One consolidated, colourful executive slide for senior directors:
+- Bugs by Category, Priority, Accounted Team and Status
+- Incidents by Platform, Priority and Status
+- Executive Summary
+- Charts built from pivots (interactive via Excel slicers)
+
+INPUT FILES
+- Excel workbook with sheets "ADO Bug" and "Incidents"
+- Existing MuleSoft Daily Status deck (for style and summary context)
+
+
+=====================================================================
+WALKTHROUGH (follow in this order)
+=====================================================================
+
+PHASE 1 - PREPARE THE EXCEL (5 min)
+-----------------------------------
+1. Open the workbook. Go to the "Incidents" sheet.
+2. Widen Reported_Date and Resolved_Date columns (they show #####).
+   Select columns F:G > double-click the column border.
+3. Check names are consistent: team names, priorities (P1/P2 vs 1/2),
+   statuses (Resolved vs resolved). Fix with Find & Replace (Ctrl+H).
+4. Click any cell in the data > press Ctrl+T > tick "My table has
+   headers" > OK. Do this on BOTH sheets.
+5. Rename tables (Table Design tab, top left):
+   - tblBugs  (ADO Bug sheet)
+   - tblInc   (Incidents sheet)
+6. Save the file (AutoSave On is fine).
+
+PHASE 2 - BUILD PIVOTS IN EXCEL WITH COPILOT (10 min)
+-----------------------------------------------------
+1. Click the Copilot button on the Home tab (right side).
+2. Paste PROMPT A (below).
+3. Review what Copilot creates. Accept the new "Exec Dashboard" sheet.
+4. If Copilot cannot make slicers or PivotCharts, do it manually:
+   - Click inside a pivot table > PivotTable Analyze > Insert Slicer
+     > tick Priority, Accounted Team, Status, Category, Platform.
+   - Slicer > Slicer tab > Report Connections > tick all pivots
+     so one click filters everything.
+   - Click inside a pivot > PivotTable Analyze > PivotChart > pick
+     the chart type listed in Prompt A.
+5. Check numbers: total of the pivot = row count of the table.
+
+PHASE 3 - MOVE CHARTS TO POWERPOINT (5 min)
+-------------------------------------------
+1. Open a new PowerPoint (16:9). Optionally use your Daily Status
+   deck as the template for fonts and colours.
+2. In Excel: click a PivotChart > Ctrl+C.
+3. In PowerPoint: Home > Paste dropdown > Paste Special >
+   "Keep Source Formatting & Link Data" (live link) or
+   "Use Destination Theme & Embed Workbook".
+4. Repeat for each chart and the KPI cards.
+5. Slicers do NOT paste into PowerPoint. Take a screenshot of the
+   slicer panel (Win + Shift + S) and drop it on the slide, or demo
+   live from Excel.
+
+PHASE 4 - BUILD THE SLIDE WITH COPILOT IN POWERPOINT (10 min)
+-------------------------------------------------------------
+Option 1 (generate from scratch): attach the Excel file in the
+Copilot pane and paste PROMPT B.
+Option 2 (use pasted charts): paste the charts first, then tell
+Copilot: "Arrange these charts into a single executive slide:
+bugs on the left, incidents on the right, KPI strip on top,
+executive summary at the bottom. Keep one slide only."
+
+PHASE 5 - POLISH AND REVIEW (5 min)
+-----------------------------------
+Follow-up prompts to paste into Copilot one at a time:
+- "Make the executive summary more concise, max 5 bullets."
+- "Highlight P1 and P2 risks in red."
+- "Add a RAG status icon next to the title."
+- "Make fonts at least 11pt and align all charts to a grid."
+- "Add speaker notes explaining each chart and its data source."
+Then check:
+[ ] Numbers match Excel
+[ ] Colours consistent (priority and status)
+[ ] One slide only
+[ ] Date shown: 18-Dec-2026
+[ ] No confidential names/info that should not go to directors
+
+PHASE 6 - PRESENTING TO DIRECTORS
+---------------------------------
+- Lead with the RAG status and the top 3 numbers.
+- Walk left (bugs) then right (incidents), then the summary.
+- For interactivity, keep the Excel dashboard open in another
+  window and filter with slicers when a director asks "what about
+  team X?" or "only P1?".
+- Save a PDF backup: File > Export > PDF.
+
+
+=====================================================================
+PROMPT A - COPILOT IN EXCEL (paste into Excel Copilot)
+=====================================================================
+
+Analyze both sheets ("ADO Bug" and "Incidents") and build a pivot-based dashboard on a new sheet called "Exec Dashboard".
+
+STEP 1: DATA CHECK
+- List data quality issues: blanks, duplicates, inconsistent team/priority/status spellings, and date columns showing ##### (widen them and convert to proper dates).
+- Fix them in a cleaned copy, not the original, and tell me what you changed.
+
+STEP 2: PIVOT TABLES AND PIVOT CHARTS
+From "ADO Bug":
+1. Bugs by Category (rows) x Priority (columns), count of ADO_Bug_ID, as a stacked column PivotChart.
+2. Bugs by Accounted Team (rows) x Status (columns), as a clustered bar PivotChart.
+3. Total bugs by Priority and by Status (small summary table).
+
+From "Incidents":
+4. Incidents by Platform (rows) x Priority (columns), as a stacked bar PivotChart.
+5. Incidents by Status, as a donut chart.
+6. Incidents by Category and by Assigned_Team (summary table).
+7. Percentage of incidents linked to an ADO bug (ADO_BUG not blank or "NO").
+8. Average resolution time in days (Resolved_Date minus Reported_Date).
+
+STEP 3: SLICERS
+Add slicers for Priority, Accounted Team, Status, Category and Platform. Connect them to all relevant pivots so the dashboard filters together.
+
+STEP 4: KPI CARDS (top of sheet)
+Total Bugs, Open Bugs, Total Incidents, Open Incidents, Resolution Rate %, P1/P2 open count.
+
+STEP 5: FORMATTING
+- Consistent colors: P1 red, P2 orange, P3 amber, P4 grey. Resolved green, Active blue, New purple, Closed grey.
+- Data labels on, gridlines off, clear titles, landscape layout that fits one screen.
+
+STEP 6: INSIGHTS
+Write 5 executive insights below the KPIs: biggest driver of bugs, riskiest team, open high-priority items, incident trend, and recommended actions. Use only numbers from the data.
+
+
+=====================================================================
+PROMPT B - COPILOT IN POWERPOINT (paste into PowerPoint Copilot)
+=====================================================================
+
+Create ONE consolidated executive slide titled "Integration Platform: Bugs & Incidents Overview" for senior directors. Use the attached Excel workbook (sheets: "ADO Bug" and "Incidents") and the existing MuleSoft Daily Status deck as inputs for context, style and the executive summary.
+
+DATA TO USE
+1. ADO Bug sheet: ADO_Bug_ID, Type, Priority, Accounted Team, Status, Assignee, Impacted_Incidents, Impacted_Problems, Category.
+2. Incidents sheet: Incident, Service, Priority, Status, Reported_Date, Resolved_Date, Assigned_Team, ADO_BUG, Category, Platform.
+
+LAYOUT (single 16:9 slide, clean grid)
+- Top banner: title, reporting date (18-Dec-2026) and a KPI strip with 5 tiles: Total Bugs, Open Bugs, Total Incidents, Open Incidents, Resolution Rate %.
+- Left block, BUGS:
+  a) Stacked column chart: bugs by Category, stacked by Priority (P1-P4).
+  b) Clustered bar chart: bugs by Accounted Team, split by Status (New/Active/Resolved/Closed).
+- Right block, INCIDENTS:
+  c) Stacked bar chart: incidents by Platform, split by Priority.
+  d) Donut chart: incidents by Status.
+- Bottom block: "Executive Summary" with 4-5 crisp bullets.
+
+CHARTS
+- Build native, editable PowerPoint charts (pivot-style summaries from the Excel data), with data labels, legends and consistent colors.
+- Make them interactive-friendly: add slicer-style filter tags/labels (Priority, Team, Status, Platform) and add animation: charts fade in left to right on click.
+- Color code priority consistently: P1 red, P2 orange, P3 amber/blue, P4 grey/green. Status: Resolved green, Active blue, New purple, Closed grey.
+
+EXECUTIVE SUMMARY (insights, not descriptions)
+- Overall health in one line (RAG status).
+- Top 2 categories or teams driving the most bugs and their share %.
+- Count of P1/P2 items still open and which team owns them.
+- Incident trend: how many resolved vs open, which platform generates the most, and what % are linked to an ADO bug.
+- Risks, dependencies and next steps with owners and target dates.
+- Use only numbers computed from the data. If something is missing, flag it rather than guessing.
+
+DESIGN
+- Modern corporate look: navy header, white background, vibrant accent colors, rounded cards, subtle shadows, Aptos font.
+- Title 28pt, section headers 16pt, body at least 11pt, charts clearly legible.
+- Keep it balanced and uncluttered. One slide only, no extra slides.
+- Add speaker notes with detailed talking points and the data source/calculation for each chart.
+
+Before building, list any data quality issues you find (blank priorities, inconsistent team names, date format issues) and tell me how you handled them.
+
+
+=====================================================================
+TROUBLESHOOTING
+=====================================================================
+- Copilot says it can't see the data: make sure the data is formatted
+  as a Table (Ctrl+T) and the file is saved in OneDrive/SharePoint.
+- Copilot won't create slicers: create pivots only, then add slicers
+  manually (PivotTable Analyze > Insert Slicer).
+- Charts split into duplicate categories: fix spelling/case
+  differences in the source data, then Refresh All (Data tab).
+- Slide too crowded: ask "Reduce text, increase chart size, move
+  detail into speaker notes."
+- Numbers look wrong: ask Copilot "Show the calculation and the
+  rows behind this number."
+- Ask Copilot to flag anything it assumed.
+=====================================================================
