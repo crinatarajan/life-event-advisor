@@ -1,0 +1,135 @@
+HYPERCARE WEEK 2 - COPILOT PROMPTS v2 (ALL PLATFORMS)
+Updated to include MuleSoft, OCH, Data Migration, OBIEE and "Other / Unmapped" alongside Salesforce and AWS.
+Workbook: UCC_PD_NA_R1_Sustain_Hypercare_Consolidated_Tracker_18 Dec (Save As copy, OneDrive, AutoSave ON)
+
+ORDER TO RUN
+1. PROMPT 1 (Excel Copilot)
+2. Mismatch_Detail prompt (separate file) if the Reconciliation sheet shows Mismatch
+3. PROMPT 2 (PowerPoint Copilot)
+
+=====================================================================
+PROMPT 1 - EXCEL COPILOT
+=====================================================================
+
+You are a senior ITSM Sustain/Hypercare analyst. Prepare clean, de-duplicated, reconciled data and pivots in this workbook for the Week 2 Hypercare review, covering ALL platforms: Salesforce, AWS, MuleSoft, OCH, Data Migration, OBIEE, and Other / Unmapped.
+
+SOURCE OF TRUTH
+Dashboard_Summary is the exact, final count. All other tabs were collected from different teams and may contain duplicates, overlaps or out-of-scope records.
+- Incidents: 276 total, 170 active/open, 106 resolved in Hypercare (38.4%), 170 Engineering follow-up (61.6%)
+- Incident Priority totals: Critical 0, High 0, Moderate 6, Standard 29, Regular 241
+- Incident Status totals: In Queue 0, Assigned 22, In Progress 13, Pending 135, Resolved/Closed 97, Canceled 9
+- ADO bugs: 313 total, 206 active/open, 199 incidents linked to ADO
+- ADO Priority totals: Critical 8, High 120, Medium 139, Low 40 (Dashboard total row = 313)
+- ADO Status totals: Active 16, New 114, Assigned/Fix-In-Progress 53, Deferred 15, Ready for retest 8, Closed/Resolved 80, Rejected 25, Failed 1, Fixed 1
+- ADO bugs by Accounted Team: Salesforce 262, AWS 27, Data Migration 11, OBIEE 8, MuleSoft 4, OCH 1 (total 313)
+
+SHEETS (use exact names)
+Primary: Dashboard_Summary, Incidents, Bugs_Defects, Problems, Knowledge_Base
+Raw: Incident Dump, Bug Dump, Bug Category, Pivots
+Salesforce: SF Summary, SF 1_ADO_Incident_Mapping, SF 1b_Incidents_No_ADO, SF 2_Bug_Categorisation, SF 2b_Incident_Categorisation, SF 3_Deployed_12_11, SF 4_Duplicates, SF 5_CritHigh_NotClosed, SF 6_CritHigh_Closed, 7_FixedInDev_Jan8
+AWS: AWS Bug, AWS Category_Summary, AWS Jan 8 Hotfix, AWS Hotfix_Summary
+
+PLATFORM MAPPING RULES (apply to every incident and bug)
+- Bug platform = Accounted Team in Bugs_Defects. Valid values: Salesforce, AWS, MuleSoft, OCH, Data Migration, OBIEE.
+- Incident platform = use the first column that exists: Accounted Team / Assignment group / Module_System / Category; if blank, take it from the linked ADO bug's Accounted Team; if still blank, label "Other / Unmapped".
+- Knowledge_Base platform = Module_System column (e.g. "Mulesoft Integration", "OCH").
+- Normalise spellings (e.g. "Mulesoft", "MuleSoft", "MULESOFT" = MuleSoft). Show the mapping you used on a sheet "Platform_Map".
+- MuleSoft, OCH, Data Migration and OBIEE have no dedicated tabs, so take them from Incidents, Incident Dump, Bugs_Defects, Bug Dump, Problems and Knowledge_Base.
+
+GLOBAL RULES
+- Never edit or delete original sheets. Create new sheets only.
+- No duplicates: one row per Incident ID (INC#########) and one row per ADO Bug ID. Trim spaces, ignore case, treat IDs as text.
+- Primary list = Incidents and Bugs_Defects. Other tabs only ENRICH. An ID found only in a team tab goes to Exceptions and is NOT counted.
+- Do not invent data. Missing = "Not available". Do not force numbers to match; show the gap and the reason.
+- Use formulas (COUNTIFS, UNIQUE, XLOOKUP, PivotTables) so it refreshes.
+
+STEP 1 - DE-DUPLICATE
+a) Incidents_Clean: remove repeated Incident IDs. Add columns: Platform, Category, Linked ADO Bug ID, Priority, Status, Created Date, Resolved Date.
+b) Bugs_Clean: remove repeated ADO Bug IDs and any ID in SF 4_Duplicates. Add: Platform (Accounted Team), Category, Priority (cleaned to Critical/High/Medium/Low), State, Created Date, Target Date.
+c) DeDup_Log: Sheet | Rows before | Duplicates removed | Rows after | Example IDs.
+d) Exceptions: ID | Sheet | Reason.
+
+STEP 2 - RECONCILE TO DASHBOARD (sheet "Reconciliation")
+Columns: Metric | Dashboard | Clean data | Difference | Status (Match/Mismatch) | Explanation
+Rows: Incidents total/active/resolved/Engineering follow-up; Incidents by Priority and Status; ADO total/active/linked; ADO by Priority and State; ADO by Platform (Salesforce 262, AWS 27, Data Migration 11, OBIEE 8, MuleSoft 4, OCH 1). Put exact IDs for any Mismatch in "Mismatch_Detail".
+
+STEP 3 - PLATFORM VIEW (sheet "Platform_View")  <-- NEW
+One table with one row per platform (Salesforce, AWS, MuleSoft, OCH, Data Migration, OBIEE, Other/Unmapped) and these columns:
+Incidents total | Incidents open | Incidents resolved | ADO bugs total | ADO bugs open | Critical+High open | Problems | KB articles | KB Published | KB In Review | KB Draft | Open incidents with no KB
+Add a total row and check: incidents = 276, ADO bugs = 313.
+Then, for MuleSoft, OCH, Data Migration and OBIEE specifically, build a small detail table each (these are small, so show every open item):
+Incident/Bug ID | Title | Priority | Status | Age in days | Linked ADO/Incident | KB available? (Y/N) | Owner
+Explicitly include: MuleSoft KB "pd-customers-pa IT - Known Error" (Draft) and the OCH KB articles currently In Review (Incorrect Pricing Applied, Incorrect Order Quantity, Customer Data Mismatch, Product Data Mismatch, Order Transformation Issue, Payload Mapping Issue, Data Quality Issue in Processed Order).
+
+STEP 4 - PIVOTS AND CHART DATA (sheet "Deck_Data")
+1. Incidents: Priority x Status (stacked column)
+2. ADO bugs: Priority x State (stacked column)
+3. ADO bugs: Platform x State (stacked bar)
+4. Incidents: Platform x Open/Resolved (stacked bar)
+5. Incidents by Category (top 5) and ADO bugs by Category (top 5), split by Platform
+6. Critical/High Not Closed vs Closed (SF 5 and SF 6 plus AWS, de-duplicated and checked against Clean sheets), shown by Platform
+7. Jan 8 list: combine 7_FixedInDev_Jan8, AWS Jan 8 Hotfix, SF 3_Deployed_12_11. Columns: ADO ID | Type | Title | Linked Incident | Priority | Platform | Target Date | Source | Flag
+   Flag: "Hotfix candidate" (Bug or linked to open incident), "Regular release" (User Story, no incident), "Date mismatch" (Target Date not 01/08/2027), "No linked incident".
+8. Open bug age buckets (0-3, 4-7, 8-14, 15+ days) by Platform
+9. Knowledge Base: Approval_Status by Platform; Problems with no KB (e.g. PRB00092316)
+10. KA gap: top 5 incident categories per platform with and without a KB article
+11. Incidents created vs resolved per day (7 Dec to 17 Dec)
+12. Interface/integration watchlist (MuleSoft, OCH, Data Migration): open items older than 7 days or Critical/High
+
+STEP 5 - INSIGHTS (sheet "Insights")
+8 to 12 factual one-liners with the number and source sheet, at least 1 per platform (MuleSoft, OCH, Data Migration, OBIEE, AWS, Salesforce). Label non-data statements "Observation" or "Recommendation".
+
+FINAL CHECK
+Print: Incident total 276? Active 170? ADO total 313? ADO active 206? Linked 199? Platform totals add to 276 incidents and 313 bugs? List any "No" with the cause.
+
+=====================================================================
+PROMPT 2 - POWERPOINT COPILOT
+=====================================================================
+
+Create a 4-slide Week 2 Hypercare review for the Sustain team using ONLY the sheets Deck_Data, Platform_View, Reconciliation, Insights and Dashboard_Summary from the attached workbook. Audience: delivery leads and business stakeholders. Tone: executive, factual. Cover all platforms: Salesforce, AWS, MuleSoft, OCH, Data Migration, OBIEE and Other/Unmapped.
+
+RULES
+- Use Dashboard_Summary values for all headline numbers: Incidents 276 total / 170 active; ADO bugs 313 total / 206 active; 199 incidents linked to ADO; 106 resolved in Hypercare (38.4%) vs 170 Engineering follow-up (61.6%).
+- For any metric marked Mismatch on the Reconciliation sheet, show the Dashboard value and add a small footnote "under validation".
+- De-duplicated data only. Footer: "Counts reconciled to Dashboard_Summary". Do not add numbers that are not in the workbook.
+- Anything not in the data (alerts, uptime, forecasts) goes under a label "Recommendation".
+- Titles state the key insight. Max 5 bullets per slide, minimum font 12pt.
+- Native editable charts with data labels. Colors: Critical red, High orange, Moderate/Medium yellow, Standard/Low blue, Closed green. One consistent platform color per platform across all slides.
+- Sources, filters and de-dup note go in speaker notes.
+- Interactive: slide 1 has clickable buttons to slides 2, 3, 4; slides 2 to 4 have "Back to summary". Fade animation on charts.
+
+SLIDE 1 - Where we stand (snapshot, platform view, reconciliation)
+- KPI tiles: Incidents 276 | Active 170 | ADO bugs 313 | Active 206 | Linked 199
+- Stacked bar: incidents by Platform (open vs resolved)
+- Donut: 106 resolved in Hypercare vs 170 Engineering follow-up
+- Small reconciliation table (Match / under validation)
+- Navigation buttons
+
+SLIDE 2 - Defect fixes by platform
+- Stacked bar: ADO bugs by Platform x State (Salesforce 262, AWS 27, Data Migration 11, OBIEE 8, MuleSoft 4, OCH 1)
+- Stacked column: ADO Priority x State
+- Callout: Critical/High not closed vs closed, by platform
+- Platform scorecard table (sortable): Platform | Open incidents | Open bugs | Critical+High open | Oldest open item (days)
+- One-line spotlight for each small platform: MuleSoft, OCH, Data Migration, OBIEE (what is open, owner, next step)
+
+SLIDE 3 - Jan 8 fix and hotfix plan
+- Table split into "Hotfix candidates" and "Regular release" with a Platform column
+- Chart: Jan 8 items by category and by platform
+- Red flags box: target date not 1/8/2027, no linked incident, open Critical/High not in Jan 8 scope
+- Integration watchlist: MuleSoft, OCH, Data Migration open items older than 7 days
+- Decision needed: confirm hotfix scope and owners
+
+SLIDE 4 - KA, alerts, stability and decisions
+- Chart: KB articles by Platform x Approval_Status (call out MuleSoft draft and the OCH articles in review)
+- Table: Problems with no KB (e.g. PRB00092316) and top 5 incident categories without a KA, with proposed owner and target date
+- Line chart: incidents created vs resolved per day
+- "Recommendation" box: alert tuning and auto-ticketing for top categories per platform, interface monitoring for MuleSoft/OCH/Data Migration, stability watch items
+- "Decisions needed" box: hotfix scope, KA publishing target and owners, alerts to tune, hypercare exit criteria status
+
+Before generating, list every Mismatch row from the Reconciliation sheet and ask me how to present it. Then build the deck.
+
+=====================================================================
+NOTES
+- Platform totals should add to 276 incidents and 313 bugs. If "Other / Unmapped" is large, tell Copilot which column holds the platform and rerun Step 3.
+- Dashboard shows OCH with only 1 bug and MuleSoft 4, so those slides will be small by design. They are shown as spotlights, not full charts.
+- PowerPoint cannot build live PivotTables. Keep pivots in Excel (Deck_Data, Platform_View) and paste them as linked charts.

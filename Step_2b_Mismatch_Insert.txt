@@ -1,0 +1,26 @@
+STEP 2b - MISMATCH DETAIL (paste this into Prompt 1 right after STEP 2, before STEP 3)
+Or run it on its own in Excel Copilot after Step 2 finishes.
+
+STEP 2b - EXPLAIN EVERY MISMATCH (sheet "Mismatch_Detail")
+Do not change any existing sheet. Dashboard_Summary stays the official count; do not force the clean data to match it. Show the cause of each gap with exact IDs.
+
+A) Incidents linked to ADO (Dashboard 199 vs clean data 142, difference -57)
+List every incident that has an ADO Bug ID in Incidents or SF 1_ADO_Incident_Mapping but is NOT counted in the clean linked total.
+Columns: Incident ID | ADO Bug ID | Platform | Source sheet | ADO ID found in Bugs_Defects? (Y/N) | Duplicate or in SF 4_Duplicates? (Y/N) | Incident Canceled? (Y/N) | Reason
+Show a summary at the top: how many of the 57 fall under each reason.
+
+B) ADO priority gap (Dashboard High 120, Medium 139, Low 40 vs clean 123, 141, 41)
+The Dashboard priority rows (Critical 8 + High 120 + Medium 139 + Low 40) add up to 307, but the Dashboard total is 313. Find the 6 bugs behind the gap.
+List bugs whose Priority is blank or not exactly Critical / High / Medium / Low (e.g. "3 - Medium", extra spaces, lowercase).
+Columns: ADO Bug ID | Raw Priority text | Cleaned Priority | Platform | State
+Show the sum of Dashboard priority rows vs the Dashboard total as proof.
+
+C) Platform ownership (AWS 27 vs 28, Salesforce 262 vs 261)
+List bug IDs that appear in both the AWS Bug tab and any Salesforce tab, or are counted under one platform in one place and another elsewhere.
+Columns: ADO Bug ID | Title | Platform in Bugs_Defects | Platform in AWS Bug | Platform in SF tabs | Suggested owner (use Bugs_Defects)
+Also check MuleSoft (4), OCH (1), Data Migration (11) and OBIEE (8) against Dashboard and list any difference with IDs.
+
+OUTPUT
+- Show the first 10 rows of each section in chat with the total count.
+- End with a 3-line summary: what explains the 57, what explains the 6, what explains the platform swap.
+- Label anything uncertain as "Needs confirmation". Do not guess.
